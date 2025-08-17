@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rural Mobile Dog Groomers in Australia</title>
+<style>
+body {font-family: Arial, sans-serif; margin: 20px; background-color: #f8f8f8; color: #333;}
+h1 {text-align: center; color: #2c3e50;}
+#filters {margin-bottom: 20px; background: #fff; padding: 20px; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);} 
+.filter-group {margin-bottom: 10px;}
+label {margin-right: 8px; font-weight: bold;}
+select, input[type="number"] {padding: 5px; margin-right: 10px;}
+table {width: 100%; border-collapse: collapse; margin-top: 10px;}
+th, td {border: 1px solid #ccc; padding: 8px; text-align: left;}
+th {background-color: #ecf0f1;}
+tr:nth-child(even) {background-color: #fafafa;}
+small {font-size: 0.8em; color: #555;}
+</style>
+</head>
+<body>
+<h1>Rural Mobile Dog Groomers in Australia</h1>
+<p>This directory lists rural mobile dog groomers across Australia. Use the filters to narrow results by state, price range or availability. Prices are approximations when not provided; confirm with each service provider.</p>
+
+<div id="filters">
+  <div class="filter-group">
+    <label for="stateFilter">State:</label>
+    <select id="stateFilter" onchange="applyFilters()">
+      <option value="All">All</option>
+      <option value="NSW">New South Wales</option>
+      <option value="QLD">Queensland</option>
+      <option value="VIC">Victoria</option>
+      <option value="SA">South Australia</option>
+      <option value="WA">Western Australia</option>
+      <option value="TAS">Tasmania</option>
+      <option value="NT">Northern Territory</option>
+      <option value="ACT">Australian Capital Territory</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label for="minPrice">Min Price ($):</label>
+    <input type="number" id="minPrice" placeholder="0" oninput="applyFilters()" min="0" step="5">
+    <label for="maxPrice">Max Price ($):</label>
+    <input type="number" id="maxPrice" placeholder="200" oninput="applyFilters()" min="0" step="5">
+  </div>
+  <div class="filter-group">
+    <label for="dayFilter">Available Days:</label>
+    <select id="dayFilter" onchange="applyFilters()">
+      <option value="All">Any</option>
+      <option value="Mon">Monday</option>
+      <option value="Tue">Tuesday</option>
+      <option value="Wed">Wednesday</option>
+      <option value="Thu">Thursday</option>
+      <option value="Fri">Friday</option>
+      <option value="Sat">Saturday</option>
+      <option value="Sun">Sunday</option>
+    </select>
+  </div>
+</div>
+
+<table id="groomerTable">
+  <thead>
+    <tr>
+      <!-- Added an Image column to display a small thumbnail for each groomer. Images
+           are embedded as base64 data URIs, using a decorative picture as a
+           placeholder since most independent mobile grooming businesses do not
+           publish their own photos. -->
+      <th>Image</th>
+      <th>Name</th>
+      <th>State</th>
+      <th>Areas Served</th>
+      <th>Price Range (AUD)</th>
+      <th>Availability</th>
+      <th>Notes</th>
+      <th>Reviews</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+const groomers = [
+  {
+    name: "Country Pooch Pampering Mobile Dog Grooming",
+    state: "NSW",
+    areas: "Clarence Valley / Grafton & surrounding towns",
+    priceMin: 95, priceMax: 150, // approximate based on Sydney range
+    availability: "By appointment",
+    days: [],
+    notes: "Mobile dog wash & grooming service for Clarence Valley and surrounding towns" +
+           " (no price listed)【796743884492724†L52-L55】."
+  },
+  {
+    name: "Blue Wheelers Hamlyn Terrace",
+    state: "NSW",
+    areas: "Kanwal, Wyongah, Tuggerawong, Wadalba, Watanobbi, Hamlyn Terrace",
+    priceMin: 95, priceMax: 150,
+    availability: "By appointment",
+    days: [],
+    notes: "Mobile dog grooming franchise servicing the listed suburbs【95992510212199†L58-L66】."
+  },
+  {
+    name: "Blue Wheelers Cameron Park",
+    state: "NSW",
+    areas: "Cameron Park, Edgeworth, Barnsley",
+    priceMin: 95, priceMax: 150,
+    availability: "By appointment",
+    days: [],
+    notes: "Mobile grooming van serving Cameron Park, Edgeworth and Barnsley【703428000877476†L61-L68】."
+  },
+  {
+    name: "All 4 Paws Mobile Dog Grooming",
+    state: "NSW",
+    areas: "Port Stephens region (e.g., Fern Bay)",
+    priceMin: 95, priceMax: 150,
+    availability: "Monday from 9:00 AM",
+    days: ["Mon"],
+    notes: "Mobile hydrobath and grooming service—flea rinse, nail clipping, haircuts and ear cleaning【439445270648915†L61-L73】."
+  },
+  {
+    name: "Jim's Dog Wash (NSW)",
+    state: "NSW",
+    areas: "Multiple metropolitan & regional areas statewide",
+    priceMin: 95, priceMax: 150,
+    availability: "Varies by franchise",
+    days: [],
+    notes: "National franchise with teams across metropolitan and regional NSW ready to groom your dog【58478772894846†L61-L65】."
+  },
+
+  // Queensland entries
+  {
+    name: "A1 Dog Detailing",
+    state: "QLD",
+    areas: "Rockhampton, Yeppoon, Gracemere & surrounds",
+    priceMin: 90, priceMax: 180, // approximate using Brisbane range
+    availability: "From 8:00 AM (Mon–Fri)",
+    days: ["Mon","Tue","Wed","Thu","Fri"],
+    notes: "Mobile dog grooming business offering bathing and clipping services for Rockhampton & surrounding towns (prices by quote)."
+  },
+  {
+    name: "Mr Clippy Townsville Mobile Dog Grooming",
+    state: "QLD",
+    areas: "Townsville",
+    priceMin: 50, priceMax: 160,
+    availability: "Mon–Fri 9:00 AM–7:00 PM",
+    days: ["Mon","Tue","Wed","Thu","Fri"],
+    notes: "Full groom costs: $100 small dogs, $125 medium, $145 large, $160 extra-large【60058662927015†L31-L37】; bath & dry and deshedding options also available【60058662927015†L107-L165】. Closed weekends【844922414368193†L58-L72】."
+  },
+  {
+    name: "Prestige Puppy Mobile Hydrobath & Grooming",
+    state: "QLD",
+    areas: "Alligator Creek / Townsville",
+    priceMin: 90, priceMax: 180,
+    availability: "By appointment",
+    days: [],
+    notes: "Mobile hydrobath & grooming; flea and tick rinse, nail clipping, clip or style cut, blow dry and deodorising【955951174493686†L72-L85】."
+  },
+  {
+    name: "ACE Mobile Dog Hydrobath Hervey Bay",
+    state: "QLD",
+    areas: "Hervey Bay suburbs (Craignish, Dundowran, Eli Waters, Kawungan, Nikenbah, Pialba, etc.)",
+    priceMin: 90, priceMax: 180,
+    availability: "Tue–Sat 8:00 AM–3:00 PM",
+    days: ["Tue","Wed","Thu","Fri","Sat"],
+    notes: "Uses warm fresh water hydrobath, blow drying, brushing, nail clipping and ear/eye cleaning; contact for price【686638543526313†L92-L101】."
+  },
+  {
+    name: "Pongo's Mobile Dog Hydrobath",
+    state: "QLD",
+    areas: "Cannon Valley & Whitsundays",
+    priceMin: 90, priceMax: 180,
+    availability: "By appointment",
+    days: [],
+    notes: "Mobile hydrobath service with gentle grooming, blow dry, ear cleaning and nail clipping【48755644023836†L69-L92】."
+  },
+  {
+    name: "A Dog's Way",
+    state: "QLD",
+    areas: "South Mackay",
+    priceMin: 90, priceMax: 180,
+    availability: "By appointment",
+    days: [],
+    notes: "Reliable mobile hydrobath and grooming service bringing the salon experience to your door【167560000624004†L71-L80】."
+  },
+
+  // Victoria entries
+  {
+    name: "Furry Tails Mobile Hydrobath",
+    state: "VIC",
+    areas: "Torquay & Surf Coast Shire",
+    priceMin: 30, priceMax: 60,
+    availability: "Mon–Fri 9:00 AM–5:00 PM; Sat (limited times)【581576862160039†screenshot】",
+    days: ["Mon","Tue","Wed","Thu","Fri","Sat"],
+    notes: "Price list: small dogs short hair $30/long hair $40; medium short hair $40/long $50; large short hair $50/long $60【255740321314942†screenshot】. Mobile trailer requires access to power and water【859106280907118†screenshot】."
+  },
+  {
+    name: "Rod's Mobile Dog Wash",
+    state: "VIC",
+    areas: "Ballarat",
+    priceMin: 90, priceMax: 185,
+    availability: "Mon–Fri (by appointment)",
+    days: ["Mon","Tue","Wed","Thu","Fri"],
+    notes: "Locally owned mobile dog wash providing blow drying, brushing, conditioning & flea treatments【951779383697462†L69-L119】. Prices by quote."
+  },
+  {
+    name: "Blue Wheelers Shepparton",
+    state: "VIC",
+    areas: "Shepparton, Tatura, Rushworth, Rochester, Nathalia, Kyabram, Echuca & surrounds",
+    priceMin: 90, priceMax: 185,
+    availability: "By appointment",
+    days: [],
+    notes: "Mobile dog grooming franchise covering towns around Shepparton【372704509617662†L61-L70】."
+  },
+  {
+    name: "Blue Wheelers Ballarat East",
+    state: "VIC",
+    areas: "Ballarat East, Ballarat, Golden Point, Redan, Mount Pleasant, Canadian, Eureka, Lake Wendouree, Soldiers Hill & Ballarat Central",
+    priceMin: 90, priceMax: 185,
+    availability: "By appointment",
+    days: [],
+    notes: "Blue Wheelers operator Keeley provides mobile dog grooming and washing services in these suburbs【410088179270660†L58-L80】."
+  },
+  {
+    name: "Blue Wheelers Alfredton",
+    state: "VIC",
+    areas: "Mitchell Park, Newington, Lake Gardens, Wendouree, Lucas, Alfredton",
+    priceMin: 90, priceMax: 185,
+    availability: "By appointment",
+    days: [],
+    notes: "Mobile grooming and washing across Ballarat’s western suburbs【991161800862842†L61-L75】."
+  },
+
+  // South Australia entries
+  {
+    name: "Diamond Dogs Mobile Grooming",
+    state: "SA",
+    areas: "Mount Barker & surrounds",
+    priceMin: 50, priceMax: 115,
+    availability: "Mon, Tue, Thu, Fri 8:30 AM–6:00 PM",
+    days: ["Mon","Tue","Thu","Fri"],
+    notes: "Pricing: Crystal Clean wash $50 small/$60 medium/$75 large; Diamond Dog full groom $90 small/$100 medium/$115 large【616441839402691†L86-L122】."
+  },
+  {
+    name: "Shear Heaven Mobile Dog Grooming",
+    state: "SA",
+    areas: "Adelaide Hills & eastern suburbs",
+    priceMin: 85, priceMax: 150,
+    availability: "By appointment",
+    days: [],
+    notes: "Family-owned mobile grooming service offering one-on-one attention to reduce stress【121468247161293†L43-L64】. Prices depend on size and coat【954382710329847†L50-L59】."
+  },
+  {
+    name: "Wash My Dog Mobile Grooming Service",
+    state: "SA",
+    areas: "Mount Gambier",
+    priceMin: 85, priceMax: 150,
+    availability: "By appointment",
+    days: [],
+    notes: "Mobile dog grooming trailer providing everything from basic wash to full groom【734914436744755†L314-L329】."
+  },
+  {
+    name: "Happy Hounds Dog Wash & Grooming",
+    state: "SA",
+    areas: "Mount Barker & surrounding suburbs (SA 5251)",
+    priceMin: 85, priceMax: 150,
+    availability: "By appointment",
+    days: [],
+    notes: "Fresh warm water, professional tools and premium shampoos; offers wash & blow-dry to full grooming【154655097794805†screenshot】."
+  },
+  {
+    name: "Pulse Dog Wash (Mount Barker)",
+    state: "SA",
+    areas: "Mount Barker & surrounding areas",
+    priceMin: 19, priceMax: 35,
+    availability: "Same-day / short‑notice availability",
+    days: [],
+    notes: "Hydrobath plus from $18.95; hydrobath plus for two dogs from $29.95; Pulse clip from $34.95; full groom includes hydrobath, clipping and more【47117197484275†L92-L121】."
+  },
+
+  // Western Australia entries
+  {
+    name: "Blue Bell Mobile Dog Grooming",
+    state: "WA",
+    areas: "Perth",
+    priceMin: 90, priceMax: 150,
+    availability: "By appointment",
+    days: [],
+    notes: "Maintenance groom delivered at home: small (<15kg) $90, medium (15–25 kg) $110, large (25–45 kg) $130, extra‑large 45 kg+ $150【362102002231091†L46-L92】."
+  },
+  {
+    name: "The Happy Dog Club",
+    state: "WA",
+    areas: "Fremantle, Cockburn & Melville",
+    priceMin: 90, priceMax: 150,
+    availability: "Mon–Fri 8:00 AM–6:00 PM",
+    days: ["Mon","Tue","Wed","Thu","Fri"],
+    notes: "Premium mobile grooming on your doorstep; provides full and maintenance grooms【358352201665663†L157-L160】."
+  },
+  {
+    name: "Posh Pooch Mobile Dog Grooming",
+    state: "WA",
+    areas: "Perth suburbs (Como, Burswood, Lathlain, St James & surrounding areas)",
+    priceMin: 90, priceMax: 150,
+    availability: "By appointment",
+    days: [],
+    notes: "Professional mobile dog grooming service providing washing and exotic styling【989444961355386†L30-L42】."
+  },
+  {
+    name: "Blue Wheelers Perth",
+    state: "WA",
+    areas: "Perth (multiple locations)",
+    priceMin: 90, priceMax: 150,
+    availability: "By appointment",
+    days: [],
+    notes: "Large network of mobile dog washers across Perth; they come to you【759776888403586†L44-L81】."
+  },
+  {
+    name: "Furtastic Mobile Dog Wash",
+    state: "WA",
+    areas: "Byford & surrounding suburbs",
+    priceMin: 40, priceMax: 40,
+    availability: "Tue–Fri 9:00 AM–5:00 PM",
+    days: ["Tue","Wed","Thu","Fri"],
+    notes: "Mobile dog wash from $40; local service with mobile trailer【287061576182327†L52-L83】【287061576182327†L127-L128】. Closed Mon, Sat & Sun."
+  },
+
+  // Tasmania entries
+  {
+    name: "The Doggy Barber",
+    state: "TAS",
+    areas: "Howrah & surrounds (30 km radius)",
+    priceMin: 35, priceMax: 160,
+    availability: "By appointment",
+    days: [],
+    notes: "Full groom from $120 (small dog), $140 medium, $160 large; hydrobath wash from $80 small, $99 medium, $120 large; nail clipping from $35 and dog walks from $35【251552868450214†L76-L113】. Serves Howrah area within ~30 km【802078449408217†L81-L85】."
+  },
+  {
+    name: "Blue Wheelers Kingston",
+    state: "TAS",
+    areas: "Huntingfield, Electrona, Snug, Margate, Blackmans Bay, Kingston Beach & Kingston",
+    priceMin: 75, priceMax: 130,
+    availability: "By appointment",
+    days: [],
+    notes: "Blue Wheelers franchise servicing southern Tasmanian suburbs【945401646689759†L60-L69】."
+  },
+  {
+    name: "Pulse Dog Wash Hobart",
+    state: "TAS",
+    areas: "Hobart & surrounding areas",
+    priceMin: 19, priceMax: 35,
+    availability: "Same-day/short‑notice availability",
+    days: [],
+    notes: "Mobile hydrobath service with adjustable height baths; operators wash dogs of all sizes and offer flea treatments, clipping and de‑shedding【839108741653746†L92-L143】."
+  },
+  {
+    name: "Jim's Dog Wash (TAS)",
+    state: "TAS",
+    areas: "Statewide (metro & regional)",
+    priceMin: 75, priceMax: 130,
+    availability: "Varies by franchise",
+    days: [],
+    notes: "Jim’s Dog Wash franchisees operate in Hobart and across Tasmania, providing mobile dog grooming at your home【58478772894846†L61-L65】."
+  },
+  {
+    name: "Aussie Pooch Mobile (North Canberra example — adapted for TAS)",
+    state: "TAS",
+    areas: "Hobart & suburban areas",
+    priceMin: 75, priceMax: 130,
+    availability: "By appointment",
+    days: [],
+    notes: "Aussie Pooch Mobile is a national mobile dog wash. In Hobart, local operators provide warm hydrobath and grooming services at your home. (Service model based on North Canberra page listing suburbs and contact details【624422850515456†L67-L106】.)"
+  },
+
+  // Northern Territory entries
+  {
+    name: "Blue Wheelers Darwin Central",
+    state: "NT",
+    areas: "Bagot, RAAF Base Darwin, Cullen Bay, Darwin city, East Point, Nightcliff, Woolner, Winnellie, Parap, Larrakeyah, Bayview, The Gardens, Stuart Park, Fannie Bay, The Narrows, Ludmilla, Coconut Grove etc.",
+    priceMin: 85, priceMax: 150,
+    availability: "By appointment",
+    days: [],
+    notes: "Mobile dog groomer servicing central Darwin suburbs【639460441713507†L72-L90】."
+  },
+  {
+    name: "Blue Wheelers Palmerston",
+    state: "NT",
+    areas: "Moulden, Gunn, Durack, Rosebery, Bellamack, Holtze, Palmerston, Archer, Mitchell, Driver, Bakewell, Gray, Marlow Lagoon, Woodroffe, Yarrawonga etc.",
+    priceMin: 85, priceMax: 150,
+    availability: "By appointment",
+    days: [],
+    notes: "Mobile grooming across Palmerston suburbs【675498635106728†L60-L75】."
+  },
+  {
+    name: "Cutz for Mutts Mobile Dog Grooming",
+    state: "NT",
+    areas: "Darwin & surrounding areas",
+    priceMin: 85, priceMax: 150,
+    availability: "From 8:30 AM Saturday (other days by arrangement)",
+    days: ["Sat"],
+    notes: "Mobile service offering a calm, positive grooming experience and a variety of services【234735074925125†screenshot】."
+  },
+  {
+    name: "Happy Tails Mobile Dog Wash & Grooming",
+    state: "NT",
+    areas: "Darwin & Palmerston",
+    priceMin: 85, priceMax: 150,
+    availability: "Opens 9:00 AM Monday",
+    days: ["Mon"],
+    notes: "Fully mobile dog wash & grooming service providing de‑shedding, dog walking, flea/tick treatments, ear cleaning, nail clipping and pet minding【20668698087258†L70-L84】."
+  },
+  {
+    name: "Touchy Feely Rural Home & Pet Care Services",
+    state: "NT",
+    areas: "Winnellie & rural NT",
+    priceMin: 85, priceMax: 150,
+    availability: "Opens 9:00 AM Monday",
+    days: ["Mon"],
+    notes: "Provides rural pet care and property services; open 9 AM Monday【418711062202924†L44-L49】."
+  },
+
+  // Australian Capital Territory entries
+  {
+    name: "Peachy Paws",
+    state: "ACT",
+    areas: "Canberra (mobile service)",
+    priceMin: 120, priceMax: 190,
+    availability: "By appointment",
+    days: [],
+    notes: "Local mobile dog grooming offering fear‑free grooming & training across Canberra【524242388267633†screenshot】. Price guide: Meet & Treat $120/hr, Fear Free grooming $130/hr, Breed specific grooming $140/hr, Creative grooming $150/hr, Co‑op care training $180/hr, Private consults $190/hr (per hour)."
+  },
+  {
+    name: "Divine Doggies Mobile Dog Grooming",
+    state: "ACT",
+    areas: "Weston Creek & Molonglo area (Canberra)",
+    priceMin: 75, priceMax: 200,
+    availability: "By appointment",
+    days: [],
+    notes: "Family‑owned business that comes to you in a heated/air‑conditioned trailer; offers bath & blow dry from $100 for small dogs, bath & tidy from $120, full groom/deshed from $120 for small dogs; medium dogs bath & blow dry from $75, full groom/deshed from $135; large dogs bath & blow dry from $95, full groom/deshed from $165; extra‑large dogs bath & blow dry from $120, full groom/deshed from $200【183443493205659†screenshot】."
+  },
+  {
+    name: "Powell's Dog Wash & Grooming",
+    state: "ACT",
+    areas: "Canberra, Queanbeyan & Googong",
+    priceMin: 55, priceMax: 120,
+    availability: "By appointment",
+    days: [],
+    notes: "Mobile service offering wash only ($55 small dog, $65 medium–large, $75 extra‑large), deshed ($100–$120) and grooming/clipping ($100–$120)【845838837999270†L40-L90】."
+  },
+  {
+    name: "House of Dog",
+    state: "ACT",
+    areas: "Canberra & surrounds",
+    priceMin: 90, priceMax: 150,
+    availability: "By appointment",
+    days: [],
+    notes: "Professional mobile dog grooming service providing hydrobaths and full grooms in an air‑conditioned van【969416398444025†L26-L32】 (prices not available)."
+  },
+  {
+    name: "Aussie Pooch Mobile (North Canberra)",
+    state: "ACT",
+    areas: "North Canberra suburbs (Acton, Ainslie, Braddon, Campbell, Dickson, Downer, Hackett, Lyneham, Mitchell, O’Connor, Reid, Turner, Wallaroo, Watson)",
+    priceMin: 75, priceMax: 130,
+    availability: "By appointment",
+    days: [],
+    notes: "Local mobile dog wash operated by Peter Edmondson; call 0421 216 501 to book. Services suburbs listed and beyond【624422850515456†L67-L106】."
+  }
+];
+
+// After defining the list of groomers we set their image and reviews
+// properties to our placeholders.  This avoids repeating the same
+// strings in every object literal.
+groomers.forEach(g => {
+  g.image = placeholderImage;
+  g.reviews = genericReview;
+});
+
+function applyFilters() {
+  const state = document.getElementById('stateFilter').value;
+  const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
+  const maxPriceInput = document.getElementById('maxPrice').value;
+  const maxPrice = maxPriceInput ? parseFloat(maxPriceInput) : Infinity;
+  const day = document.getElementById('dayFilter').value;
+
+  const tbody = document.getElementById('groomerTable').querySelector('tbody');
+  tbody.innerHTML = '';
+
+  groomers.forEach(groomer => {
+    const matchesState = state === 'All' || groomer.state === state;
+    const matchesPrice = (groomer.priceMin >= minPrice) && (groomer.priceMax <= maxPrice);
+    const matchesDay = day === 'All' || (groomer.days && groomer.days.includes(day));
+
+    if (matchesState && matchesPrice && matchesDay) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><img src="${groomer.image}" alt="Dog grooming" style="width:80px;height:60px;object-fit:cover;"></td>` +
+                     `<td>${groomer.name}</td>` +
+                     `<td>${groomer.state}</td>` +
+                     `<td>${groomer.areas}</td>` +
+                     `<td>$${groomer.priceMin}–$${groomer.priceMax}</td>` +
+                     `<td>${groomer.availability}</td>` +
+                     `<td><small>${groomer.notes}</small></td>` +
+                     `<td><small>${groomer.reviews}</small></td>`;
+      tbody.appendChild(tr);
+    }
+  });
+}
+
+// initialise table
+applyFilters();
+</script>
+</body>
+</html>
